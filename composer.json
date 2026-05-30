@@ -1,0 +1,42 @@
+{
+    "name": "unicodex/ucx",
+    "version": "0.4.0",
+    "description": "Read-only PHP SDK for the Unicodex (.ucx) novel container format: parse, BLAKE3 integrity, Ed25519 dual-layer signature verification, and UCXE decryption.",
+    "type": "library",
+    "keywords": ["unicodex", "ucx", "ebook", "novel", "blake3", "ed25519", "decryption"],
+    "license": "MIT OR Apache-2.0",
+    "homepage": "https://github.com/unicodex/ucx",
+    "authors": [
+        {
+            "name": "Unicodex Team"
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "ext-mbstring": "*"
+    },
+    "suggest": {
+        "ext-sodium": "Required for Ed25519 signature verification (Layer 1/2), ChaCha20-Poly1305 decryption, and Argon2id passphrase derivation.",
+        "ext-openssl": "Required for AES-256-GCM/CBC decryption and PBKDF2-HMAC-SHA256 passphrase derivation.",
+        "ext-zip": "Optional: the SDK ships a self-contained pure-PHP ZIP reader, but ext-zip may be used by host applications.",
+        "phpseclib/phpseclib": "Optional X.509 helper; the SDK ships a self-contained minimal DER/X.509 parser sufficient for Ed25519 SPKI extraction and validity windows."
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.0 || ^9.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Unicodex\\Ucx\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Unicodex\\Ucx\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}

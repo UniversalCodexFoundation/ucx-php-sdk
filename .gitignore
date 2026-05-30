@@ -1,0 +1,37 @@
+# Unicodex UCX PHP SDK — .gitignore
+# 目的：在该 SDK 作为独立 git 仓库（git init）时，避免把构建产物 / 依赖 / 缓存提交进仓库。
+
+# Composer 安装的第三方依赖（应通过 composer install 还原，不入库）
+/vendor/
+
+# Composer 锁文件：库（library）通常不提交 composer.lock（仅应用才提交）
+composer.lock
+
+# PHPUnit 结果缓存（运行测试时生成的临时缓存）
+.phpunit.result.cache
+.phpunit.cache/
+
+# PHPUnit / 测试覆盖率报告输出
+/coverage/
+/build/
+/.phpunit.coverage/
+clover.xml
+coverage.xml
+junit.xml
+
+# 静态分析 / 代码风格工具缓存
+.php-cs-fixer.cache
+.php_cs.cache
+/.phpstan.cache/
+.phpstan-cache/
+.psalm/
+
+# 编辑器 / IDE 临时文件
+/.idea/
+/.vscode/
+*.swp
+*~
+
+# 操作系统杂项文件
+.DS_Store
+Thumbs.db
