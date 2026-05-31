@@ -1,3 +1,5 @@
+[English](README_en.md) | 中文
+
 # Unicodex UCX SDK for PHP
 
 只读的 PHP SDK，用于解析、校验与解密 Unicodex `.ucx` 小说容器。
