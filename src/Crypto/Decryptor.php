@@ -186,6 +186,14 @@ final class Decryptor
         $r = new ByteReader($h->ciphertext);
         $count = $r->u32le();
 
+        // [P1 security] chunk_count 合理性检查：每块至少含 16 字节（tag），
+        // 且硬上限 16777216（2^24），防止恶意 chunk_count 导致 CPU DoS
+        // （audit v2 CHUNK-COUNT-BOUND）。
+        $maxChunks = min(16777216, intdiv($r->remaining(), Constants::GCM_TAG_LEN));
+        if ($count === 0 || $count > $maxChunks) {
+            throw new DecryptionException();
+        }
+
         // [P0] 构造 chunk_aad = file_aad || u32_le(chunk_count)。
         // 将 chunk_count 的 4 字节小端表示追加到文件级 AAD，使每块的 AEAD
         // 认证覆盖「文件本应含多少块」，封堵静默截断攻击。

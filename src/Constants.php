@@ -145,6 +145,12 @@ final class Constants
     /** Argon2id 并行度下界。 */
     public const ARGON2_MIN_PARALLELISM = 1;
 
+    /**
+     * Argon2id 并行度上界（uint8 上限）。
+     * Argon2 参考 C 实现使用 uint8 存储 parallelism，超过 255 会导致输出错误。
+     */
+    public const ARGON2_MAX_PARALLELISM = 255;
+
     /** PBKDF2-HMAC-SHA256 默认迭代次数。 */
     public const PBKDF2_DEFAULT_ITERS = 600000;
 

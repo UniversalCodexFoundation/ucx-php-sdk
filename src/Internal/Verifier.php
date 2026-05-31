@@ -381,6 +381,14 @@ final class Verifier
         $r = new ByteReader($block);
         $r->u64le(); // 跳过 leading size_of_block
         $pairSize = $r->u64le();
+
+        // [P1 security] pairSize 必须 >= 4（至少容纳 pairId u32），
+        // 且不能超过 PHP_INT_MAX（防止 u64 -> signed 溢出）。
+        // （audit v2 PAIRSIZE-GUARD）
+        if ($pairSize < 4 || $pairSize > PHP_INT_MAX) {
+            return [];
+        }
+
         $pairId = $r->u32le();
         if ($pairId !== Constants::L2_PAIR_ID) {
             return [];

@@ -124,9 +124,12 @@ final class UcxeHeader
             $time = $pr->u32le();
             $par = $pr->u32le();
             // §8.1 边界校验
+            // parallelism 上限 255：Argon2 参考 C 实现使用 uint8 存储并行度，
+            // 超出会导致输出错误（audit v2 ARGON2-BOUND）。
             if ($mem < Constants::ARGON2_MIN_MEM_KIB || $mem > Constants::ARGON2_MAX_MEM_KIB
                 || $time < Constants::ARGON2_MIN_TIME || $time > Constants::ARGON2_MAX_TIME
-                || $par < Constants::ARGON2_MIN_PARALLELISM) {
+                || $par < Constants::ARGON2_MIN_PARALLELISM
+                || $par > Constants::ARGON2_MAX_PARALLELISM) {
                 throw new InvalidFormatException('argon2 parameters out of range');
             }
             $kdfParams = ['mem_kib' => $mem, 'time' => $time, 'parallelism' => $par];
