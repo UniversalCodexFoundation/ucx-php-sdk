@@ -10,7 +10,7 @@
  *   仅「能力缺失」（缺扩展/库）抛 UnsupportedException，以便诚实声明。
  *   I/O 错误不在此层（由上层处理）。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

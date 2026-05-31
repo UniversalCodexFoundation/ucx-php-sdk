@@ -6,7 +6,7 @@
  * 来自 metadata/codex.json。宽松解析：未知字段忽略，缺失可选字段为 null。
  * 完整原始 JSON 保存在 $raw 以便前向兼容。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

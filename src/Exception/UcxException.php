@@ -7,7 +7,7 @@
  * 因此所有 SDK 异常都继承自本基类 {@see UcxException}，便于调用方用
  * 单一 catch 捕获 SDK 抛出的全部错误。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

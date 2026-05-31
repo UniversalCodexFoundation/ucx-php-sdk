@@ -11,7 +11,7 @@
 
 - 命名空间：`Unicodex\Ucx`（PSR-4）
 - PHP：>= 8.1
-- 许可：MIT OR Apache-2.0
+- 许可：MIT
 
 ---
 

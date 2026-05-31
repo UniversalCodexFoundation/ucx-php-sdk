@@ -21,7 +21,7 @@
  *
  * 状态判定严格遵循 §6 状态表：两层都在→任一失败即 INVALID。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

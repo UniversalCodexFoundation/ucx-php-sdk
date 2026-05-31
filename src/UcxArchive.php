@@ -6,7 +6,7 @@
  * open()/openBytes() 返回的句柄，持有解析后的 codex/structure/manifest，
  * 可按需读取条目、做完整性校验、签名验证与解密。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

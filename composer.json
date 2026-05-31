@@ -4,7 +4,7 @@
     "description": "Read-only PHP SDK for the Unicodex (.ucx) novel container format: parse, BLAKE3 integrity, Ed25519 dual-layer signature verification, and UCXE decryption.",
     "type": "library",
     "keywords": ["unicodex", "ucx", "ebook", "novel", "blake3", "ed25519", "decryption"],
-    "license": "MIT OR Apache-2.0",
+    "license": "MIT",
     "homepage": "https://github.com/unicodex/ucx",
     "authors": [
         {

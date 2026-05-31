@@ -6,7 +6,7 @@
  * 递归节点：leaf 有 file 无 children；container 有 children 无 file。
  * JSON key "type" 对应字段 type（参考实现 Rust 字段名 node_type）。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

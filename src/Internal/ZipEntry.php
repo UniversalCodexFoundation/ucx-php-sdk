@@ -3,7 +3,7 @@
 /**
  * Unicodex UCX SDK — ZIP 条目元数据（来自 Central Directory）
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

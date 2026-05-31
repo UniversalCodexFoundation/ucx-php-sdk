@@ -12,7 +12,7 @@
  *
  * 因此本异常**不接受**自定义 message：构造时永远使用固定文案。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

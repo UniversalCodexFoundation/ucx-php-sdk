@@ -7,7 +7,7 @@
  * 例如运行环境缺 ext-sodium 时调用 verifySignatures() 会抛出本异常，
  * 而不是静默返回错误数据（对齐「诚实声明」原则）。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

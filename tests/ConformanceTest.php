@@ -7,7 +7,7 @@
  * 未达对应能力等级时（如缺 ext-sodium 导致无法验签/解密 Argon2 夹具），
  * 用 markTestSkipped 跳过并说明，对齐「诚实声明」原则。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

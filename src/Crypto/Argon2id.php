@@ -19,7 +19,7 @@
  * 正确性优先：内部压缩函数 G 直接按 RFC 9106 §3.5（基于 BLAKE2b 轮函数）实现，
  *   所有 64 位运算用 gmp 风格的 & 掩码在 PHP 64 位整数上完成。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

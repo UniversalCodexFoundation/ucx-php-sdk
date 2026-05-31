@@ -15,7 +15,7 @@
  * builder 的写入顺序），并能按需读取条目的「解压后字节」。同时保留整段原始
  * 字节供 Layer 2 使用。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

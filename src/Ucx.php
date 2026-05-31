@@ -6,7 +6,7 @@
  * 暴露模块级操作：open/openBytes、isUcxe、decryptWithKey/decryptWithPassphrase、
  * capabilities。命名遵循 PHP 的 camelCase 方法约定（SDK-API.md §2）。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

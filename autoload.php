@@ -8,7 +8,7 @@
  *
  * 映射：命名空间前缀 `Unicodex\Ucx\` → `src/` 目录（PSR-4）。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

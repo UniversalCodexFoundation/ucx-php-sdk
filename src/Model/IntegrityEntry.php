@@ -3,7 +3,7 @@
 /**
  * Unicodex UCX SDK — 单条目完整性结果（SDK-API.md §3）
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

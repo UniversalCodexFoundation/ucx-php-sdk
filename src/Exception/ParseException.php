@@ -5,7 +5,7 @@
  *
  * 触发条件：JSON / MANIFEST 解析失败。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

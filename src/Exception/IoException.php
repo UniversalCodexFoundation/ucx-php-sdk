@@ -5,7 +5,7 @@
  *
  * 触发条件：文件读写失败。I/O 错误允许透传具体原因（不属于安全敏感信息）。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

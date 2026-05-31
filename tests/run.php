@@ -9,7 +9,7 @@
  * 逻辑与 tests/ConformanceTest.php 等价；输出每个用例 PASS/FAIL/SKIP，
  * 末尾给出汇总。退出码：全部通过为 0，否则为 1。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

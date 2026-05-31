@@ -3,7 +3,7 @@
 /**
  * Unicodex UCX SDK — 证书要素（验签所需的最小子集）
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

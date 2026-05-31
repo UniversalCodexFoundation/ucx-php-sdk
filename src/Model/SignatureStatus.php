@@ -6,7 +6,7 @@
  * 命名说明：契约枚举名为 VERIFIED（对应 UCX-FORMAT 中 Rust 的 Valid）。
  * 这里采用契约的 §3 枚举值名：UNSIGNED / VERIFIED / VALID_WITH_WARNINGS / INVALID。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

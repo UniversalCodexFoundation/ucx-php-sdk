@@ -5,7 +5,7 @@
  *
  * [P2 conformance] Typed model for the codex.json "dates" field.
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

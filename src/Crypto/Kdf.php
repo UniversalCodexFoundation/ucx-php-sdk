@@ -9,7 +9,7 @@
  *   - PBKDF2-HMAC-SHA256：用 PHP 内置 hash_pbkdf2（始终可用），输出 32/64 字节。
  * salt 在解密路径要求恰好 16 字节。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

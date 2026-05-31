@@ -5,7 +5,7 @@
  *
  * 来自 content/struct.json。根含 version 与 structure[]（顶层节点）。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

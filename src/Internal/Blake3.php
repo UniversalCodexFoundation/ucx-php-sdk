@@ -24,7 +24,7 @@
  *   IV、压缩函数、chunk 链接与 parent 合并均严格对应规范。所有 32 位运算都用
  *   & 0xffffffff 显式截断，以适配 PHP 在 64 位平台上的整数语义。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

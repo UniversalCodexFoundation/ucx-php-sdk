@@ -14,7 +14,7 @@
  *
  * 仅支持 DER（定长编码）。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

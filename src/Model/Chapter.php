@@ -5,7 +5,7 @@
  *
  * chapters() 深度优先扁平化结构树后得到的叶子。path = "content/{file}"。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

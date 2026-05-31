@@ -7,7 +7,7 @@
  * 解析器在「冒号 + 空格」处切分（即第一个 ": "）。第一段是 main 段，之后每段
  * 描述一个文件。摘要值是 Base64-standard(padded) 的原始 BLAKE3（非 hex）。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

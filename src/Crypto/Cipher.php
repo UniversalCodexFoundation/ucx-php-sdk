@@ -13,7 +13,7 @@
  * 调用方（Decryptor）负责折叠为不透明 DecryptionError。但若是「扩展根本不可用」
  * 这类能力缺失，本类抛 UnsupportedException 以便诚实声明。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

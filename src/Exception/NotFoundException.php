@@ -5,7 +5,7 @@
  *
  * 触发条件：请求的条目/章节在归档中不存在。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

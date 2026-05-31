@@ -5,7 +5,7 @@
  *
  * 触发条件：非 ZIP、mimetype 不符、UCX MAJOR>1、UCXE magic/version 非法。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

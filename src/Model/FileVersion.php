@@ -6,7 +6,7 @@
  * [P2 conformance] Typed model for the codex.json "file_version" field.
  * If the original JSON value is a plain string, it is treated as "version".
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

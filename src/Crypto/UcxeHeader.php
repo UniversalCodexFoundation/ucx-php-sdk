@@ -12,7 +12,7 @@
  * 并校验 KDF 参数落在允许范围内（§8）。任何格式问题在「公开解密入口」处
  * 会被折叠成不透明 DecryptionError；本类只负责忠实解析与抛 InvalidFormatException。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

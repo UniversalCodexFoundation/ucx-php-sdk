@@ -1,0 +1,81 @@
+# Unicodex PHP SDK -- CI Pipeline
+# Unicodex PHP SDK -- CI 持续集成流水线
+#
+# This workflow runs on every push/PR to main/master.
+# 本工作流在每次推送/PR 到 main/master 分支时运行。
+#
+# Jobs: test, lint
+# 任务: 测试, 语法检查
+
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+# Minimal permissions -- read-only access to repository contents.
+# 最小权限 -- 仅读取仓库内容。
+permissions:
+  contents: read
+
+# Cancel redundant runs on the same ref (e.g. rapid pushes).
+# 取消同一 ref 上的冗余运行（例如快速连续推送）。
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # -----------------------------------------------------------
+  # Lint -- check PHP syntax for all source files.
+  # 语法检查 -- 检查所有 PHP 源文件的语法。
+  # -----------------------------------------------------------
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      # Checkout the repository.
+      # 检出仓库代码。
+      - uses: actions/checkout@v6
+
+      # Set up PHP 8.4 with sodium and openssl extensions.
+      # 安装 PHP 8.4，启用 sodium 和 openssl 扩展。
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: sodium,openssl
+
+      # Syntax-check every PHP file under src/.
+      # 对 src/ 目录下的每个 PHP 文件进行语法检查。
+      - name: PHP syntax check
+        run: find src -name "*.php" -exec php -l {} \;
+
+  # -----------------------------------------------------------
+  # Test -- install Composer dependencies and run the test suite.
+  # 测试 -- 安装 Composer 依赖并运行测试套件。
+  # -----------------------------------------------------------
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      # Checkout the repository.
+      # 检出仓库代码。
+      - uses: actions/checkout@v6
+
+      # Set up PHP 8.4 with sodium and openssl extensions.
+      # 安装 PHP 8.4，启用 sodium 和 openssl 扩展。
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: sodium,openssl
+
+      # Install Composer dependencies without interactive prompts.
+      # 以非交互模式安装 Composer 依赖。
+      - name: Install dependencies
+        run: composer install --no-interaction
+
+      # Run the PHP test suite.
+      # 运行 PHP 测试套件。
+      - name: Run tests
+        run: php tests/run.php

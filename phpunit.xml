@@ -2,7 +2,7 @@
 <!--
   Unicodex UCX SDK — PHPUnit 配置
   运行：vendor/bin/phpunit
-  MIT OR Apache-2.0
+  MIT
 -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          bootstrap="vendor/autoload.php"

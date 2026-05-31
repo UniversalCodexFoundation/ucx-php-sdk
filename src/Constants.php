@@ -8,7 +8,7 @@
  *
  * 命名规范：PHP 常量使用 SCREAMING_SNAKE（见 SDK-API.md §2 命名映射表）。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

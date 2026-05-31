@@ -7,7 +7,7 @@
  * 公钥从 X.509 证书的 SPKI 取得（32 字节原始 key）。若无 ext-sodium，验签
  * 能力不可用——由调用方诚实声明并抛 Unsupported。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

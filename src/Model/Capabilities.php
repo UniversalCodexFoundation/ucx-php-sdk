@@ -7,7 +7,7 @@
  * 注意：部分能力依赖运行期扩展（ext-sodium / ext-openssl），因此 capabilities()
  * 会动态探测扩展是否可用——这正是「诚实声明」的体现。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

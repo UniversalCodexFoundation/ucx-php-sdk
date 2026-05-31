@@ -3,7 +3,7 @@
 /**
  * Unicodex UCX SDK — DER TLV（Tag-Length-Value）描述
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

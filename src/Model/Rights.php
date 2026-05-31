@@ -6,7 +6,7 @@
  * [P2 conformance] Typed model for the codex.json "rights" field.
  * If the original JSON value is a plain string, it is treated as "license".
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);

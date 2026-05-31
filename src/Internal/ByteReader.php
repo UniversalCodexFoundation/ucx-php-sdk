@@ -7,7 +7,7 @@
  * 'v'(u16 LE) / 'V'(u32 LE) / 'P'(u64 LE，64 位平台) 等格式码，本类对其做带
  * 边界检查的薄封装，越界即抛 InvalidFormatException，避免越界读取静默产生 0。
  *
- * MIT OR Apache-2.0
+ * MIT
  */
 
 declare(strict_types=1);
