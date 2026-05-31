@@ -19,7 +19,10 @@ use Unicodex\Ucx\Exception\ParseException;
 final class Codex
 {
     /**
-     * @param Creator[]                 $creators ≥1
+     * [P2 conformance] 添加 Description, Rights, Dates, Rating, FileVersion 类型化字段，
+     * 取代之前仅存在于 raw 数组的无类型数据。
+     *
+     * @param Creator[]                 $creators >= 1
      * @param string[]|null             $genre
      * @param string[]|null             $tags
      * @param array<string,mixed>       $raw      原始已解析 JSON
@@ -39,6 +42,11 @@ final class Codex
         public readonly ?string $status = null,
         public readonly ?int $wordCount = null,
         public readonly ?string $cover = null,
+        public readonly ?Description $description = null,
+        public readonly ?Rights $rights = null,
+        public readonly ?Dates $dates = null,
+        public readonly ?Rating $rating = null,
+        public readonly ?FileVersion $fileVersion = null,
     ) {
     }
 
@@ -121,6 +129,13 @@ final class Codex
         $wordCount = isset($j['word_count']) ? (int) $j['word_count'] : null;
         $cover = self::optString($j, 'cover');
 
+        // [P2 conformance] 解析类型化的可选嵌套对象。
+        $description = Description::fromRaw($j['description'] ?? null);
+        $rights = Rights::fromRaw($j['rights'] ?? null);
+        $dates = isset($j['dates']) && is_array($j['dates']) ? Dates::fromRaw($j['dates']) : null;
+        $rating = Rating::fromRaw($j['rating'] ?? null);
+        $fileVersion = FileVersion::fromRaw($j['file_version'] ?? null);
+
         return new self(
             $ucxId,
             $title,
@@ -136,6 +151,11 @@ final class Codex
             $status,
             $wordCount,
             $cover,
+            $description,
+            $rights,
+            $dates,
+            $rating,
+            $fileVersion,
         );
     }
 

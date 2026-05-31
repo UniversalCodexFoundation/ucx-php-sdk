@@ -28,8 +28,22 @@ final class ByteReader
     /** @var int 当前读游标偏移。 */
     private int $pos = 0;
 
+    /**
+     * [P2 stability] 32 位平台运行时检查。
+     *
+     * UCX/UCXE 格式大量使用 u64 字段（密文长度、ZIP 偏移等），在 32 位 PHP
+     * 上会被 unpack('P') 截断为 32 位有符号整数，静默产生错误结果。
+     * 不是在每个 u64 读取点做边界判断（容易遗漏），而是在第一次构造
+     * ByteReader 时即拒绝 32 位平台。
+     */
     public function __construct(string $buf)
     {
+        if (PHP_INT_SIZE < 8) {
+            throw new InvalidFormatException(
+                'UCX SDK requires a 64-bit PHP build (PHP_INT_SIZE >= 8); '
+                . '32-bit platforms silently truncate u64 fields'
+            );
+        }
         $this->buf = $buf;
         $this->len = strlen($buf);
     }

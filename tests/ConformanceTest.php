@@ -118,6 +118,8 @@ final class ConformanceTest extends TestCase
             'c7eda2f7b775e395c583c220ff171a7b22c1c0ce3c887b9a3db3d74c944219d0',
             $author->fingerprint
         );
+        // [P1] 断言证书类型为 self-signed（对齐 expected.json 的 certType 字段）。
+        self::assertSame('self-signed', $author->certType);
     }
 
     // ---- T6：未签名归档 ----

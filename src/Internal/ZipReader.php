@@ -130,6 +130,9 @@ final class ZipReader
 
             $name = substr($this->data, $p + 46, $nameLen);
 
+            // [P0 security] 对每个条目名执行 Zip-Slip 路径安全验证。
+            self::validateSafePath($name);
+
             $entry = new ZipEntry($name, $method, $compSize, $uncompSize, $localOffset);
             $this->byName[$name] = count($this->entries);
             $this->entries[] = $entry;
@@ -206,6 +209,107 @@ final class ZipReader
             return $out;
         }
         throw new InvalidFormatException("unsupported compression method {$entry->method} for {$entry->name}");
+    }
+
+    // ------------------------------------------------------------------
+    // [P0 security] Zip-Slip 路径安全验证
+    // ------------------------------------------------------------------
+
+    /**
+     * Windows 保留设备名（不区分大小写）。
+     * 也检查去扩展名后的 stem（如 "NUL.txt" 也视为保留）。
+     *
+     * @var string[]
+     */
+    private const WINDOWS_RESERVED = [
+        'CON', 'PRN', 'AUX', 'NUL',
+        'COM1', 'COM2', 'COM3', 'COM4', 'COM5', 'COM6', 'COM7', 'COM8', 'COM9',
+        'LPT1', 'LPT2', 'LPT3', 'LPT4', 'LPT5', 'LPT6', 'LPT7', 'LPT8', 'LPT9',
+    ];
+
+    /**
+     * 验证 ZIP 条目名是否为安全的相对路径。
+     *
+     * 对照 Rust ucx-types/src/path_safety.rs::validate_safe_relative_path，
+     * 拒绝以下路径：
+     *   1. 空字符串
+     *   2. 包含控制字符（code < 0x20）
+     *   3. 包含反斜杠 '\'
+     *   4. 以 '/' 开头（POSIX 绝对路径）
+     *   5. 第二字符为 ':'、第一字符为 ASCII 字母（Windows 盘符，如 "C:/"）
+     *   6. 任何段（按 '/' 分割）等于 ".."（父目录穿越）
+     *   7. 任何段匹配 Windows 保留设备名（不区分大小写，也检查去扩展名后的 stem）
+     *   8. 任何段以 '.' 或 ' ' 结尾（单独的 "." 允许）
+     *
+     * @throws InvalidFormatException 路径不安全时
+     */
+    public static function validateSafePath(string $path): void
+    {
+        // 1. 空字符串。
+        if ($path === '') {
+            throw new InvalidFormatException('unsafe ZIP entry path: empty string');
+        }
+
+        // 2. 控制字符（code < 0x20，包含 NUL）。
+        $len = strlen($path);
+        for ($i = 0; $i < $len; $i++) {
+            if (ord($path[$i]) < 0x20) {
+                throw new InvalidFormatException("unsafe ZIP entry path: control character");
+            }
+        }
+
+        // 3. 反斜杠。
+        if (str_contains($path, '\\')) {
+            throw new InvalidFormatException("unsafe ZIP entry path: backslash");
+        }
+
+        // 4. POSIX 绝对路径（以 '/' 开头）。
+        if ($path[0] === '/') {
+            throw new InvalidFormatException("unsafe ZIP entry path: absolute path");
+        }
+
+        // 5. Windows 盘符绝对路径（如 "C:/" 或 "d:relative"）。
+        if ($len >= 2 && $path[1] === ':' && ctype_alpha($path[0])) {
+            throw new InvalidFormatException("unsafe ZIP entry path: Windows drive prefix");
+        }
+
+        // 6-8. 逐段检查。
+        $segments = explode('/', $path);
+        foreach ($segments as $segment) {
+            // 6. 父目录穿越。
+            if ($segment === '..') {
+                throw new InvalidFormatException("unsafe ZIP entry path: parent traversal");
+            }
+
+            // 7. Windows 保留设备名（不区分大小写，也检查去扩展名后的 stem）。
+            if (self::isWindowsReservedName($segment)) {
+                throw new InvalidFormatException("unsafe ZIP entry path: reserved device name");
+            }
+
+            // 8. 段以 '.' 或 ' ' 结尾（单独的 "." 允许）。
+            if ($segment !== '.' && $segment !== '' && (str_ends_with($segment, '.') || str_ends_with($segment, ' '))) {
+                throw new InvalidFormatException("unsafe ZIP entry path: trailing dot or space");
+            }
+        }
+    }
+
+    /**
+     * 判断路径段是否为 Windows 保留设备名。
+     *
+     * 去扩展名后（取第一个 '.' 之前的部分）做不区分大小写匹配。
+     */
+    private static function isWindowsReservedName(string $segment): bool
+    {
+        if ($segment === '') {
+            return false;
+        }
+        // 去扩展名：取第一个 '.' 之前的部分。
+        $dotPos = strpos($segment, '.');
+        $stem = ($dotPos !== false) ? substr($segment, 0, $dotPos) : $segment;
+        if ($stem === '') {
+            return false;
+        }
+        return in_array(strtoupper($stem), self::WINDOWS_RESERVED, true);
     }
 
     // ------------------------------------------------------------------

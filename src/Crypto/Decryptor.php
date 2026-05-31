@@ -29,6 +29,9 @@ final class Decryptor
     /**
      * 直接密钥解密（KDF=None）。
      *
+     * [P1 security] 解密完成后对密钥副本做 best-effort 清零（sodium_memzero），
+     * 减少密钥在内存中的驻留时间。
+     *
      * @param string $ucxe UCXE 字节
      * @param string $key  32 字节密钥
      * @throws DecryptionException 任何失败
@@ -54,11 +57,19 @@ final class Decryptor
             throw new DecryptionException();
         }
 
-        return self::runDecrypt($h, $key, $key /*未用*/);
+        try {
+            return self::runDecrypt($h, $key, $key /*未用*/);
+        } finally {
+            // [P1] Best-effort 清零密钥。
+            self::zeroString($key);
+        }
     }
 
     /**
      * 口令模式解密（KDF≠None）。
+     *
+     * [P1 security] 解密完成后对派生密钥和归一化口令做 best-effort 清零
+     * （sodium_memzero），减少敏感材料在内存中的驻留时间。
      *
      * @param string $ucxe       UCXE 字节
      * @param string $passphrase 口令（内部做 NFC 归一化）
@@ -67,38 +78,51 @@ final class Decryptor
      */
     public static function decryptWithPassphrase(string $ucxe, string $passphrase): string
     {
-        try {
-            $h = UcxeHeader::parse($ucxe);
-        } catch (InvalidFormatException) {
-            throw new DecryptionException();
-        }
-
-        if ($h->kdf === Constants::KDF_NONE) {
-            // 口令模式要求有 KDF。
-            throw new DecryptionException();
-        }
-
-        // NFC 归一化（缺 intl 且非 ASCII 会抛 Unsupported，向上透传）。
-        $normalized = Kdf::normalizeNfc($passphrase);
-
-        // CBC 需要 64 字节（enc+mac），AEAD 需要 32 字节。
-        $outLen = ($h->algo === Constants::ALGO_AES_256_CBC) ? 64 : 32;
+        $normalized = '';
+        $derived = '';
 
         try {
-            $derived = Kdf::derive($h->kdf, $h->kdfParams, $normalized, $h->salt, $outLen);
-        } catch (UnsupportedException $e) {
-            // 能力缺失：诚实上抛。
-            throw $e;
-        } catch (\Throwable) {
-            throw new DecryptionException();
-        }
+            try {
+                $h = UcxeHeader::parse($ucxe);
+            } catch (InvalidFormatException) {
+                throw new DecryptionException();
+            }
 
-        if ($h->algo === Constants::ALGO_AES_256_CBC) {
-            $encKey = substr($derived, 0, 32);
-            $macKey = substr($derived, 32, 32);
-            return self::runCbc($h, $encKey, $macKey);
+            if ($h->kdf === Constants::KDF_NONE) {
+                // 口令模式要求有 KDF。
+                throw new DecryptionException();
+            }
+
+            // NFC 归一化（缺 intl 且非 ASCII 会抛 Unsupported，向上透传）。
+            $normalized = Kdf::normalizeNfc($passphrase);
+
+            // CBC 需要 64 字节（enc+mac），AEAD 需要 32 字节。
+            $outLen = ($h->algo === Constants::ALGO_AES_256_CBC) ? 64 : 32;
+
+            try {
+                $derived = Kdf::derive($h->kdf, $h->kdfParams, $normalized, $h->salt, $outLen);
+            } catch (UnsupportedException $e) {
+                // 能力缺失：诚实上抛。
+                throw $e;
+            } catch (\Throwable) {
+                throw new DecryptionException();
+            }
+
+            if ($h->algo === Constants::ALGO_AES_256_CBC) {
+                $encKey = substr($derived, 0, 32);
+                $macKey = substr($derived, 32, 32);
+                $result = self::runCbc($h, $encKey, $macKey);
+                // [P1] 清零 CBC 分拆密钥。
+                self::zeroString($encKey);
+                self::zeroString($macKey);
+                return $result;
+            }
+            return self::runDecrypt($h, $derived, $derived);
+        } finally {
+            // [P1] Best-effort 清零派生密钥和归一化口令。
+            self::zeroString($derived);
+            self::zeroString($normalized);
         }
-        return self::runDecrypt($h, $derived, $derived);
     }
 
     /**
@@ -146,7 +170,12 @@ final class Decryptor
      *
      * 头部 IV 存 12 字节 base nonce；密文字段是 chunk 流：
      *   [chunk_count:u32 LE] then per chunk: [ct_size:u32 LE][ct][tag:16]。
-     * 每块 nonce = base[0..8] ‖ u32_be(index)；AAD 与文件级相同。
+     * 每块 nonce = base[0..8] ‖ u32_be(index)。
+     *
+     * [P0 anti-truncation] chunk_aad = file_aad || u32_le(chunk_count)，
+     * 将总块数绑入每块的 AEAD AAD，防止截断攻击（攻击者删除尾部分块并
+     * 篡改 chunk_count 字段）。参考 Rust ucx-crypto/src/chunked.rs:135-140
+     * 的 build_chunk_aad。
      */
     private static function decryptChunked(UcxeHeader $h, string $key, string $aad): string
     {
@@ -156,6 +185,12 @@ final class Decryptor
         $base = $h->iv;
         $r = new ByteReader($h->ciphertext);
         $count = $r->u32le();
+
+        // [P0] 构造 chunk_aad = file_aad || u32_le(chunk_count)。
+        // 将 chunk_count 的 4 字节小端表示追加到文件级 AAD，使每块的 AEAD
+        // 认证覆盖「文件本应含多少块」，封堵静默截断攻击。
+        $chunkAad = $aad . pack('V', $count);
+
         $out = '';
         for ($i = 0; $i < $count; $i++) {
             $ctSize = $r->u32le();
@@ -163,7 +198,7 @@ final class Decryptor
             $tag = $r->bytes(Constants::GCM_TAG_LEN);
             // nonce = base[0..8] ‖ u32_be(i)
             $nonce = substr($base, 0, 8) . pack('N', $i);
-            $pt = self::aeadDecrypt($h->algo, $key, $nonce, $ct, $tag, $aad);
+            $pt = self::aeadDecrypt($h->algo, $key, $nonce, $ct, $tag, $chunkAad);
             if ($pt === false) {
                 throw new DecryptionException();
             }
@@ -180,6 +215,33 @@ final class Decryptor
             Constants::ALGO_CHACHA20_POLY1305 => Cipher::chacha20Decrypt($key, $nonce, $ct, $tag, $aad),
             default => throw new DecryptionException(),
         };
+    }
+
+    /**
+     * [P1 security] Best-effort 密钥清零。
+     *
+     * 优先使用 sodium_memzero（真正覆盖内存），否则手动用 NUL 覆盖。
+     * PHP 字符串是可变的（通过引用传入），但 GC 可能保留副本，
+     * 因此这只是 best-effort 措施。
+     */
+    private static function zeroString(string &$s): void
+    {
+        if ($s === '') {
+            return;
+        }
+        try {
+            if (function_exists('sodium_memzero')) {
+                sodium_memzero($s);
+                return;
+            }
+        } catch (\Throwable) {
+            // sodium_memzero 失败时退回手动清零。
+        }
+        // 手动清零：用 NUL 覆盖每个字节。
+        $len = strlen($s);
+        for ($i = 0; $i < $len; $i++) {
+            $s[$i] = "\x00";
+        }
     }
 
     /** AES-CBC + HMAC 解密（仅口令模式）。 */
